@@ -60,8 +60,8 @@ const [currentUserLists, setCurrentUserLists] = createSignal<any[]>([])
 
 // screen name
 
-const screenNameAddReplace = (xScreenName: XScreenName) => {
-  GM_lock("lock_screen_name", () => {
+const screenNameAddReplace = async (xScreenName: XScreenName) => {
+  await GM_lock("lock_screen_name", () => {
     for (const [user_id, screen_name] of Object.entries(xScreenName)) {
       const old_screen_name = g_screen_names.getByKey(user_id)
       if (old_screen_name === undefined || old_screen_name != screen_name) {
@@ -75,8 +75,8 @@ const screenNameAddReplace = (xScreenName: XScreenName) => {
 
 // lists
 
-const listAdd = (ls: XLists) => {
-  GM_lock("lock_lists", () => {
+const listAdd = async (ls: XLists) => {
+  await GM_lock("lock_lists", () => {
     for (const [k, v] of Object.entries(ls)) {
       if (!(k in g_lists)) {
         g_lists[k] = v
@@ -87,11 +87,11 @@ const listAdd = (ls: XLists) => {
   })
 }
 
-const listDelete = (list_id: string) => {
-  GM_lock("lock_lists", () => {
+const listDelete = async (list_id: string) => {
+  await GM_lock("lock_lists", () => {
     delete g_lists[list_id]
   })
-  GM_lock("lock_member_lists", () => {
+  await GM_lock("lock_member_lists", () => {
     for (const [k, v] of Object.entries(g_member_lists)) {
       for (const id of v) {
         if (id == list_id) {
@@ -108,8 +108,8 @@ const listDelete = (list_id: string) => {
 
 // member lists
 
-const listMemberAdd = (list_id: string, user_ids: string[]) => {
-  GM_lock("lock_member_lists", () => {
+const listMemberAdd = async (list_id: string, user_ids: string[]) => {
+  await GM_lock("lock_member_lists", () => {
     for (const user_id of user_ids) {
       if (!g_member_lists[user_id]) g_member_lists[user_id] = []
       if (!g_member_lists[user_id].includes(list_id)) {
@@ -123,8 +123,8 @@ const listMemberAdd = (list_id: string, user_ids: string[]) => {
   })
 }
 
-const memberListAdd = (user_id: string, ...list_ids: string[]) => {
-  GM_lock("lock_member_lists", () => {
+const memberListAdd = async (user_id: string, ...list_ids: string[]) => {
+  await GM_lock("lock_member_lists", () => {
     if (!g_member_lists[user_id]) g_member_lists[user_id] = []
     for (const list_id of list_ids) {
       if (!g_member_lists[user_id].includes(list_id)) {
@@ -138,8 +138,8 @@ const memberListAdd = (user_id: string, ...list_ids: string[]) => {
   })
 }
 
-const memberListRemove = (user_id: string, ...list_ids: string[]) => {
-  GM_lock("lock_member_lists", () => {
+const memberListRemove = async (user_id: string, ...list_ids: string[]) => {
+  await GM_lock("lock_member_lists", () => {
     for (const list_id of list_ids) {
       const deleteIndex = g_member_lists[user_id].indexOf(list_id)
       if (deleteIndex > -1) {
@@ -188,7 +188,6 @@ async function new_fetch(input: RequestInfo | URL, init?: RequestInit) {
         (instruction: any) => instruction.__typename === "TimelineAddEntries",
       )
       ?.entries?.filter((entry: any) => entry.entry_id.startsWith("tweet-"))
-    if (!entries) log(obj)
     const xScreenName: XScreenName = {}
     for (const entry of entries) {
       const processUserResult = (result?: any) => {
@@ -217,7 +216,7 @@ async function new_fetch(input: RequestInfo | URL, init?: RequestInit) {
           ?.retweeted_status_results?.result?.core,
       )
     }
-    screenNameAddReplace(xScreenName)
+    await screenNameAddReplace(xScreenName)
   }
   if (url?.pathname.endsWith("/UserByScreenName")) {
     const result = obj?.data?.user_result_by_screen_name?.result
@@ -226,7 +225,7 @@ async function new_fetch(input: RequestInfo | URL, init?: RequestInit) {
     if (!core || !rest_id) return response
     const screen_name = core?.screen_name
     if (!screen_name) return response
-    screenNameAddReplace({ [rest_id]: screen_name })
+    await screenNameAddReplace({ [rest_id]: screen_name })
   }
   if (url.pathname.endsWith("/listAddMemberSlotQuery")) {
     const variables = url.searchParams.get("variables")
@@ -244,24 +243,22 @@ async function new_fetch(input: RequestInfo | URL, init?: RequestInit) {
       const name = list?.name
       if (!list_id || !name) continue
       if (!(list_id in g_lists)) {
-        GM_lock("lock_lists", () => {
-          listAdd({ [list_id]: name })
-        })
+        await listAdd({ [list_id]: name })
       }
-      memberListAdd(userId, list_id)
+      await memberListAdd(userId, list_id)
     }
   }
   if (url.pathname.endsWith("/ListCreate")) {
     const list = obj?.data?.list_create_v2
     const list_id = list?.rest_id
     const name = list?.name
-    listAdd({ [list_id]: name })
+    await listAdd({ [list_id]: name })
   }
   if (url.pathname.endsWith("/listEditSlotDeleteMutation")) {
     const body = init?.body
     if (!body || typeof body !== "string") return response
     const list_id = JSON.parse(body)?.variables?.listId
-    listDelete(list_id)
+    await listDelete(list_id)
   }
   if (url.pathname.endsWith("/ListMemberAdd")) {
     if (!response.ok) return response
@@ -270,7 +267,7 @@ async function new_fetch(input: RequestInfo | URL, init?: RequestInit) {
     const list_id = body?.variables?.listId
     const userId = body?.variables?.userId
     if (!list_id || !userId) return response
-    memberListAdd(userId, list_id)
+    await memberListAdd(userId, list_id)
     loadMemberLists()
   }
   if (
@@ -283,7 +280,7 @@ async function new_fetch(input: RequestInfo | URL, init?: RequestInit) {
     const list_id = body?.variables?.listId
     const userId = body?.variables?.userId
     if (!list_id || !userId) return response
-    memberListRemove(userId, list_id)
+    await memberListRemove(userId, list_id)
     loadMemberLists()
   }
   if (url.pathname.endsWith("/listMembersQuery")) {
@@ -308,8 +305,8 @@ async function new_fetch(input: RequestInfo | URL, init?: RequestInit) {
       const screen_name = user_results?.result?.core?.screen_name
       screenNames[user_id] = screen_name
     }
-    screenNameAddReplace(screenNames)
-    listMemberAdd(
+    await screenNameAddReplace(screenNames)
+    await listMemberAdd(
       list_id,
       Object.entries(screenNames).map(([user_id]) => user_id),
     )
@@ -339,7 +336,7 @@ async function new_fetch(input: RequestInfo | URL, init?: RequestInit) {
     const newXlists: XLists = Object.fromEntries(
       lists.map((l) => [l?.rest_id, l?.name]),
     )
-    listAdd(newXlists)
+    await listAdd(newXlists)
   }
 
   return response
