@@ -24,7 +24,9 @@
     "@violentmonkey/dom": "^2.2.1",
     "@violentmonkey/types": "^0.3.4",
     "@violentmonkey/ui": "^0.7.9",
-    "solid-js": "^1.9.15"
+    "bidirectional-map": "^2.0.0",
+    "solid-js": "^1.9.15",
+    "toastify-js": "^1.12.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
@@ -40,6 +42,7 @@
     "@rollup/plugin-replace": "^6.0.3",
     "@rollup/plugin-terser": "^0.4.4",
     "@types/eslint": "^9.6.1",
+    "@types/toastify-js": "^1.12.4",
     "@typescript-eslint/eslint-plugin": "^8.67.0",
     "@typescript-eslint/parser": "^8.67.0",
     "@unocss/postcss": "^0.65.4",

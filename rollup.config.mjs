@@ -14,7 +14,7 @@ import fs from 'node:fs';
 const { packageJson } = await readPackageUp();
 const extensions = ['.ts', '.tsx', '.mjs', '.js', '.jsx'];
 
-const entries = fs.readdirSync("./src/").filter((filename) => filename != "types").reduce((map, dir) => {
+const entries = fs.readdirSync("./src/").filter((filename) => filename != "types" && filename != "common").reduce((map, dir) => {
   map[dir] = `src/${dir}/index.ts`
   return map
 }, {})
