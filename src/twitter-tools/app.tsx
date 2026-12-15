@@ -200,19 +200,19 @@ async function new_fetch(input: RequestInfo | URL, init?: RequestInit) {
         xScreenName[user_id] = screen_name
       }
       processUserResult(
-        entry?.content?.content?.tweet_results?.result?.core?.user_results
+        entry?.content?.itemContent?.tweet_results?.result?.core?.user_results
           ?.result,
       )
       processUserResult(
-        entry?.content?.content?.tweet_results?.result?.tweet?.core
+        entry?.content?.itemContent?.tweet_results?.result?.tweet?.core
           ?.user_results?.result,
       )
       processUserResult(
-        entry?.content?.content?.tweet_results?.result?.legacy
+        entry?.content?.itemContent?.tweet_results?.result?.legacy
           ?.quoted_tweet_results?.result?.core,
       )
       processUserResult(
-        entry?.content?.content?.tweet_results?.result?.legacy
+        entry?.content?.itemContent?.tweet_results?.result?.legacy
           ?.retweeted_status_results?.result?.core,
       )
     }
