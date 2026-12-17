@@ -199,21 +199,28 @@ async function new_fetch(input: RequestInfo | URL, init?: RequestInit) {
         }
         xScreenName[user_id] = screen_name
       }
+
       processUserResult(
         entry?.content?.itemContent?.tweet_results?.result?.core?.user_results
           ?.result,
       )
       processUserResult(
-        entry?.content?.itemContent?.tweet_results?.result?.tweet?.core
+        entry?.content?.itemContent?.tweet_results?.result?.legacy
+          ?.retweeted_status_results?.result?.core?.user_results?.result,
+      )
+      processUserResult(
+        entry?.content?.itemContent?.tweet_results?.result?.legacy
+          ?.retweeted_status_results?.result?.quoted_tweet_results?.result?.core
           ?.user_results?.result,
       )
       processUserResult(
         entry?.content?.itemContent?.tweet_results?.result?.legacy
-          ?.quoted_tweet_results?.result?.core,
+          ?.retweeted_status_results?.result?.quoted_tweet_results?.result
+          ?.quoted_tweet_results?.result?.core?.user_results?.result,
       )
       processUserResult(
-        entry?.content?.itemContent?.tweet_results?.result?.legacy
-          ?.retweeted_status_results?.result?.core,
+        entry?.content?.itemContent?.tweet_results?.result?.media_entities2
+          ?.source_user_results?.result,
       )
     }
     await screenNameAddReplace(xScreenName)
